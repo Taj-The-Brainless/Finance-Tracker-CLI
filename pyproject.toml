@@ -9,6 +9,7 @@ dependencies = [
     "pytest>=8.4.0",
     "pytest-cov>=6.1.1",
     "ruff>=0.12.0",
+    "typer>=0.20.0",
 ]
 
 # Ruff section
