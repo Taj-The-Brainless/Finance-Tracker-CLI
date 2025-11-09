@@ -5,21 +5,20 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "pyrefly>=0.20.2",
+    "click>=8.1.0",
     "pytest>=8.4.0",
-    "pytest-cov>=6.1.1",
-    "ruff>=0.12.0",
-    "typer>=0.20.0",
+    "pytest-cov>=6.0.0",
 ]
 
-# Ruff section
+[project.scripts]
+finance = "src.cli:cli"
+
 [tool.ruff]
-line-length = 100  # Formatter and linter wrap lines at 100 characters
+line-length = 100
 exclude = ["tests"]
-force-exclude = true  # For pre-commit, exclude all files except those explicitly included
+force-exclude = true
 
 [tool.ruff.lint]
-# Turn on the main rule families you’re likely to want
 select = [
   "E",   # pycodestyle errors
   "F",   # Pyflakes
@@ -27,7 +26,7 @@ select = [
   "B",   # flake8-bugbear
   "UP",  # pyupgrade
   "N",   # pep8-naming
-  "D",   # pydocstyle  ← enforces docstrings
+  "D",   # pydocstyle
   "C4",  # flake8-comprehensions
   "SIM", # flake8-simplify
   "ARG", # flake8-unused-arguments
@@ -39,3 +38,10 @@ ignore = ["D2", "D4"]
 [tool.pyrefly]
 project-includes = ["**/*"]
 project-excludes = ["**/*venv/**/*"]
+
+[tool.pytest.ini_options]
+pythonpath = "src"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src"]
