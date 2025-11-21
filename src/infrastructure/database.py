@@ -20,7 +20,7 @@ class Database:
     def connect(self) -> None:
         """Establish database connection and create tables if needed."""
         self.connection = sqlite3.connect(self.db_path)
-        self.connection.row_factory = sqlite3.Row  # Access columns by name
+        self.connection.row_factory = sqlite3.Row 
         self._create_tables()
 
     def close(self) -> None:
@@ -40,11 +40,12 @@ class Database:
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS categories (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT UNIQUE NOT NULL
+                name TEXT UNIQUE NOT NULL,
+                budget_limit REAL
             )
         """)
 
-        # Create transactions table
+        
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS transactions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,

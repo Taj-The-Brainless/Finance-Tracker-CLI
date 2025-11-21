@@ -16,7 +16,6 @@ def runner():
 def isolated_db(runner, monkeypatch):
     """Use isolated temporary database for tests."""
     with runner.isolated_filesystem():
-        # This ensures each test gets a fresh database
         yield
 
 
@@ -54,10 +53,9 @@ class TestCLI:
 
     def test_add_transaction(self, runner, isolated_db):
         """Test adding a transaction."""
-        # Add category first
+
         runner.invoke(cli, ["add-category", "groceries"])
         
-        # Add transaction
         result = runner.invoke(cli, [
             "add", "120.50",
             "--type", "expense",
@@ -79,14 +77,13 @@ class TestCLI:
         
         assert result.exit_code == 0
         
-        # Verify category was created
+
         cat_result = runner.invoke(cli, ["list-categories"])
         assert "salary" in cat_result.output
 
     def test_add_transaction_negative_amount(self, runner, isolated_db):
         """Test that validation works (tested in services)."""
-        # Skip CLI test for negative numbers due to Click argument parsing
-        # Validation is already tested in test_services.py
+
         pytest.skip("Negative numbers tested at service layer")
 
     def test_add_transaction_invalid_type(self, runner, isolated_db):

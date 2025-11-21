@@ -66,6 +66,18 @@ class CategoryRepository(Protocol):
         """
         ...
 
+    def update(self, category: Category) -> bool:
+        """
+        Update existing category.
+
+        Args:
+            category: Category to update
+
+        Returns:
+            True if updated, False if not found
+        """
+        ...
+
 
 class TransactionRepository(Protocol):
     """Interface for transaction persistence."""

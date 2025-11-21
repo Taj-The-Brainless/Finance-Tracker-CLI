@@ -38,8 +38,8 @@ class SQLiteCategoryRepository:
 
         cursor = self.db.get_cursor()
         cursor.execute(
-            "INSERT INTO categories (name) VALUES (?)",
-            (category.name,),
+            "INSERT INTO categories (name, budget_limit) VALUES (?, ?)",
+            (category.name, category.budget_limit),
         )
         self.db.commit()
 
@@ -60,13 +60,13 @@ class SQLiteCategoryRepository:
             Category if found, None otherwise
         """
         cursor = self.db.get_cursor()
-        cursor.execute("SELECT id, name FROM categories WHERE id = ?", (category_id,))
+        cursor.execute("SELECT id, name, budget_limit FROM categories WHERE id = ?", (category_id,))
         row = cursor.fetchone()
 
         if row is None:
             return None
 
-        return Category(id=row["id"], name=row["name"])
+        return Category(id=row["id"], name=row["name"], budget_limit=row["budget_limit"])
 
     def get_by_name(self, name: str) -> Category | None:
         """
@@ -79,13 +79,13 @@ class SQLiteCategoryRepository:
             Category if found, None otherwise
         """
         cursor = self.db.get_cursor()
-        cursor.execute("SELECT id, name FROM categories WHERE name = ?", (name,))
+        cursor.execute("SELECT id, name, budget_limit FROM categories WHERE name = ?", (name,))
         row = cursor.fetchone()
 
         if row is None:
             return None
 
-        return Category(id=row["id"], name=row["name"])
+        return Category(id=row["id"], name=row["name"], budget_limit=row["budget_limit"])
 
     def list_all(self) -> list[Category]:
         """
@@ -95,21 +95,38 @@ class SQLiteCategoryRepository:
             List of all categories
         """
         cursor = self.db.get_cursor()
-        cursor.execute("SELECT id, name FROM categories ORDER BY name")
+        cursor.execute("SELECT id, name, budget_limit FROM categories ORDER BY name")
         rows = cursor.fetchall()
 
-        return [Category(id=row["id"], name=row["name"]) for row in rows]
+        return [Category(id=row["id"], name=row["name"], 
+                         budget_limit=row["budget_limit"]) for row in rows]
 
-    def delete(self, category_id: int) -> bool:
+    def update(self, category: Category) -> bool:
         """
-        Delete a category.
+        Update existing category.
 
         Args:
-            category_id: Category ID to delete
+            category: Category to update
 
         Returns:
-            True if deleted, False if not found
+            True if updated, False if not found
         """
+        category.validate()
+
+        if category.id is None:
+            raise ValueError("Cannot update category without ID")
+
+        cursor = self.db.get_cursor()
+        cursor.execute(
+            "UPDATE categories SET name = ?, budget_limit = ? WHERE id = ?",
+            (category.name, category.budget_limit, category.id),
+        )
+        self.db.commit()
+
+        return cursor.rowcount > 0
+
+    def delete(self, category_id: int) -> bool:
+        """Delete a category."""
         cursor = self.db.get_cursor()
         cursor.execute("DELETE FROM categories WHERE id = ?", (category_id,))
         self.db.commit()

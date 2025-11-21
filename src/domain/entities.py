@@ -14,10 +14,12 @@ class Category:
     Attributes:
         id: Unique identifier (None before persistence)
         name: Category name
+        budget_limit: Optional monthly spending limit
     """
 
     name: str
     id: int | None = None
+    budget_limit: float | None = None  
 
     def validate(self) -> None:
         """
@@ -31,6 +33,10 @@ class Category:
 
         if len(self.name.strip()) > 100:
             raise ValueError("Category name cannot exceed 100 characters")
+
+        # NEW: Validate budget if set
+        if self.budget_limit is not None and self.budget_limit <= 0:
+            raise ValueError("Budget limit must be positive")
 
 
 @dataclass
